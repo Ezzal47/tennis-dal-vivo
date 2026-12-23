@@ -1,0 +1,1 @@
+{"name":"Tennis dal vivo","short_name":"Tennis","lang":"it","start_url":"./index.html","scope":"./","display":"fullscreen","display_override":["fullscreen","standalone"],"orientation":"any","background_color":"#0f3d35","theme_color":"#0f3d35","icons":[{"src":"icona-180.png","sizes":"180x180","type":"image/png"},{"src":"icona-512.png","sizes":"512x512","type":"image/png"}]}
