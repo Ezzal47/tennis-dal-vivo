@@ -6,7 +6,7 @@ const LINKS=[[11,12],[11,23],[12,24],[23,24],[11,13],[13,15],[12,14],[14,16]];
 // Riconosce il colpo dalla traiettoria del polso. x verso la destra di chi gioca, y in alto, wz in avanti (verso lo schermo), yaw = rotazione delle spalle.
 // push() restituisce {start:true,...} appena parte il gesto in avanti e poi {end:true,...} a gesto concluso.
 class SwingDetector{
-  constructor(){this.sens=1;this.max=7;this.reset()}
+  constructor(){this.sens=1;this.hand=1;this.max=7;this.reset()}
   reset(){this.h=[];this.act=null;this.tail=null;this.armed=true;this.last=-1}
   get th(){return Math.max(1.9,this.max*.25)/this.sens}
   // Dove la mano ha iniziato: il punto più lontano dal lato opposto al movimento, negli ultimi 0,4 s.
@@ -14,8 +14,9 @@ class SwingDetector{
   // In avanti = la mano parte da un lato del corpo e va verso l'altro (o scende dall'alto, o sale). L'apertura va verso l'esterno e non conta.
   forward(s,vx,vy,sp){
     const hz=Math.abs(vx)/sp,old=this.h.find(q=>s.t-q.t<=.16)||s;
-    if(vy<0&&(old.y>old.head-.08||s.y>s.head))return{st:old,high:true};
-    if(hz>.4){const st=this.from(s,vx);return st.x*vx<0&&Math.abs(st.x)>.17?{st,high:false}:null}
+    if(hz>.4){const st=this.from(s,vx),own=st.x*this.hand>0;if(st.x*vx<0&&Math.abs(st.x)>(own?.15:.05))return{st,high:hz<.7&&vy<0&&st.y>st.head}}
+    if(vy<0&&hz<.7&&(old.y>old.head-.08||s.y>s.head))return{st:old,high:true};
+    if(hz>.4)return null;
     return vy>0&&sp>this.th*1.3?{st:old,high:false}:null;
   }
   push(s){
@@ -24,8 +25,9 @@ class SwingDetector{
     if(!a||s.t-a.t<.012||s.t-a.t>.3)return null;
     const dt=s.t-a.t,vx=(s.x-a.x)/dt,vy=(s.y-a.y)/dt,sp=Math.hypot(vx,vy),c=this.act||this.tail;
     if(c){
+      if(s.y<c.lo)c.lo=s.y;
       // La mano inverte la direzione con decisione: il movimento di prima era la preparazione, questo è il colpo vero.
-      if(Math.abs(vx)>this.th&&vx*c.vx<0&&s.t-c.t0>.06){this.act=this.tail=null;this.last=-1;const f=this.forward(s,vx,vy,sp);if(f)return this.begin(s,f,vx,vy,sp,dt);return null}
+      if(Math.abs(vx)>this.th&&vx*c.vx<0&&s.t-c.t0>.06){this.act=this.tail=null;this.last=-1;return{fin:true,...this.info(c,s,c.ex??c.x)}}
       if(this.tail){ // finale del gesto
         const g=Math.sign(c.vx)||1;if(s.x*g>c.ex*g){c.ex=s.x;c.ey=s.y}
         if(s.t-c.t0>.5||sp<c.sp*.22||vx*g<-.4){this.tail=null;this.last=s.t;return{fin:true,...this.info(c,s,c.ex)}}
@@ -38,11 +40,13 @@ class SwingDetector{
     if(sp<this.th||s.t-this.last<.12)return null;
     const f=this.forward(s,vx,vy,sp);return f?this.begin(s,f,vx,vy,sp,dt):null;
   }
-  begin(s,f,vx,vy,sp,dt){this.act={pa:s.pa,t0:s.t,st:f.st,high:f.high,sp,vx,vy,t:s.t-dt/2,x:s.x,y:s.y};return{start:true,...this.info(this.act,s)}}
+  begin(s,f,vx,vy,sp,dt){this.act={lo:s.y,pa:s.pa,t0:s.t,st:f.st,high:f.high,sp,vx,vy,t:s.t-dt/2,x:s.x,y:s.y};return{start:true,...this.info(this.act,s)}}
   // f: misure del gesto, tutte viste di fronte (la profondità pesa poco), riportate a scale simili.
   info(c,s,fx=s.x){
     const side=Math.abs(c.vx)<c.sp*.25?(Math.sign(c.st.x)||1):-Math.sign(c.vx);
-    return{t:c.t,t0:c.t0,speed:c.sp,power:Math.max(0,Math.min(1.15,(c.sp-this.th)/(this.max-this.th))),vx:c.vx,vy:c.vy,hy:c.y,side,over:c.high&&c.vy<0,
+    // apertura alta: la mano scende e poi risale verso la palla, conta la risalita
+    const rise=s.y-c.lo,loop=c.vy<0&&rise>.13,vy=loop?c.sp*Math.min(.7,rise*1.6):c.vy;
+    return{t:c.t,t0:c.t0,speed:c.sp,power:Math.max(0,Math.min(1.15,(c.sp-this.th)/(this.max-this.th))),vx:c.vx,vy,hy:loop?c.lo:c.y,side,over:!loop&&c.high&&c.vy<0&&Math.abs(c.vx)<c.sp*.75,
       f:[fx/.2,(fx-c.st.x)/.35,(s.nx||0)/.06,((s.sw??1)-.85)/.15,(s.yaw||0)/.3,((s.bx||0)-(c.st.bx||0))/.08,s.y/.25,(c.pa||0)/.4]};
   }
 }
@@ -107,8 +111,11 @@ const Body={SwingDetector,det:new SwingDetector(),hand:'R',stream:null,lm:null,o
     this.nf=(this.nf||0)+1;if(this.nf>10){this.cost=(this.cost||20)+((performance.now()-c0)-(this.cost||20))*.05;if(this.nf>60&&this.cost>32&&this.lighter&&window.Game?.G.mode!=='play')this.lighter()}
     this.fps+=((1000/(ts-(this.lastT||ts-33)))-this.fps)*.1;this.lastT=ts;
     // istante vero dello scatto, quando il browser lo comunica
-    let shot=now;const ct=m?.captureTime;if(ct&&now-ct>3&&now-ct<500){shot=ct;this.exact=true;this.age=(this.age||now-ct)*.9+(now-ct)*.1}else if(this.exact)shot=now-(this.age||60);
-    if(shot<=(this.shot||0))shot=this.shot+4;this.shot=shot;
+    let shot=now;const ct=m?.captureTime;const real=now-(this.now0||now-33),step=ct-(this.ct0||0);this.now0=now;
+    // se l'orologio della videocamera non scorre come quello vero, non lo usa più
+    if(ct&&this.ct0&&real<200&&(step<real*.3||step>real*2.5+30))this.bad=(this.bad||0)+1;else if(this.bad)this.bad-=.25;this.ct0=ct;if(this.bad>6){this.noClock=true;this.exact=false}
+    if(ct&&!this.noClock&&now-ct>3&&now-ct<500){shot=ct;this.exact=true;this.age=(this.age||now-ct)*.9+(now-ct)*.1}else if(this.exact)shot=now-(this.age||60);
+    if(shot<=(this.shot||0))shot=this.shot+Math.min(16,Math.max(4,real*.5));this.shot=shot;
     this.feed(r.landmarks[0]||null,shot/1000,v.videoWidth/v.videoHeight,r.worldLandmarks?.[0]);
     this.draw();
   },
@@ -127,6 +134,7 @@ const Body={SwingDetector,det:new SwingDetector(),hand:'R',stream:null,lm:null,o
     if(vis(w)<.25){const[qx,qy]=rel(R?12:11);wx=ex+(ex-qx)*.9;wy=ey+(ey-qy)*.9} // polso coperto: prolunga il gomito
     const head=rel(0)[1];
     this.pose={t,x:wx,y:wy,ex,ey,head,body:sx/asp-.5};
+    {const h=(hips?(X(23)+X(24))/2:sx)/S;this.hx=this.hx==null||Math.abs(h-this.hx)>1?h:this.hx+(h-this.hx)*.45}
     this.raised=wy>head+.08;
     let q={};if(wl){const a=wl[11],b=wl[12],k=wl[w],dx=-(b.x-a.x),dz=-(b.z-a.z);q={wx:-(k.x-(a.x+b.x)/2),wz:-(k.z-(a.z+b.z)/2),yaw:Math.atan2(-dz,dx)};
       const o=this.sm;if(o&&t-o.t<.2){q.wz=o.wz+(q.wz-o.wz)*.6;q.yaw=o.yaw+(q.yaw-o.yaw)*.5}this.sm={...q,t};this.pose.yaw=q.yaw}
@@ -142,6 +150,7 @@ const Body={SwingDetector,det:new SwingDetector(),hand:'R',stream:null,lm:null,o
         this.rk={t,d:m(d,o?.d,.5),n:m(n,o?.n,.45)};Object.assign(this.pose,{rd:this.rk.d,rn:this.rk.n})}
     }
     Object.assign(q,{nx:rel(0)[0],sw:(X(12)-X(11))/S/.36,bx:sx/S});
+    this.det.hand=R?1:-1;const pv=this.pv;this.pv={t,x:wx,y:wy};if(pv&&t>pv.t)this.speed=(this.speed||0)*.6+Math.hypot(wx-pv.x,wy-pv.y)/Math.max(.015,t-pv.t)*.4;
     const s=this.det.push({t,x:wx,y:wy,head,...q});if(s&&this.onSwing)this.onSwing(s);
   },
   draw(){

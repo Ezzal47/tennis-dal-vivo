@@ -69,6 +69,11 @@ details li{margin-bottom:6px}details ul{padding-left:20px;margin:0 0 10px}
 #calib{position:absolute;left:0;right:0;bottom:0;padding:18px 18px calc(18px + var(--sb));background:#0f3d35e6;text-align:center}
 #calib .big{font-size:clamp(30px,6vmin,60px);font-weight:700;line-height:1.05}
 #calib .sub{font-size:clamp(18px,3vmin,28px);margin:6px 0 12px}
+@media(orientation:landscape){ /* in orizzontale il testo sta di fianco al video, non sopra */
+#calib{left:58%;top:0;padding:calc(10px + var(--st)) calc(14px + var(--sr)) calc(10px + var(--sb)) 14px;background:#0f3d35;display:flex;overflow:auto}#calib[hidden]{display:none}
+#cbox{margin:auto;width:100%}#cam.full{right:42%}
+#arrow{font-size:min(24vh,200px)!important;line-height:.8!important}#calib .big{font-size:clamp(22px,8vh,54px)}#calib .sub{font-size:clamp(15px,4.6vh,26px);margin:4px 0 8px}#gauge{margin-bottom:8px}#calib button{font-size:17px;min-height:44px;padding:4px 8px}}
+@media(orientation:landscape) and (max-height:500px){#msg .big{font-size:26px}#msg .sub{font-size:16px}#msg{left:225px!important;right:120px!important}.board{font-size:18px;line-height:28px;grid-template-columns:auto 30px 46px}}
 #bar{height:12px;border-radius:9px;background:#0b2d27;overflow:hidden;max-width:560px;margin:0 auto 12px}#bar i{display:block;height:100%;width:0;background:var(--ball)}
 </style>
 <div class="sheet" id="menu"><div class="card">
@@ -78,6 +83,7 @@ details li{margin-bottom:6px}details ul{padding-left:20px;margin:0 0 10px}
 <fieldset class="row"><legend>Comandi</legend><div class="seg" data-k="ctl"><button data-v="cam">Corpo</button><button data-v="touch">Dito</button></div></fieldset>
 <fieldset class="row"><legend>Mano della racchetta</legend><div class="seg" data-k="hand"><button data-v="R">Destra</button><button data-v="L">Sinistra</button></div></fieldset>
 <fieldset class="row"><legend>Livello</legend><div class="seg" data-k="lev"><button data-v="0">Facile</button><button data-v="1">Medio</button><button data-v="2">Campione</button></div></fieldset>
+<fieldset class="row"><legend>Corsa verso la palla</legend><div class="seg" data-k="run"><button data-v="0">Automatica</button><button data-v="1">Con i miei passi</button></div></fieldset>
 <fieldset class="row"><legend>Partita</legend><div class="seg" data-k="len"><button data-v="0">Palleggio</button><button data-v="2">2 giochi</button><button data-v="4">4 giochi</button></div></fieldset>
 </div>
 <button class="go" id="bgo">Entra in campo</button>
@@ -87,6 +93,7 @@ details li{margin-bottom:6px}details ul{padding-left:20px;margin:0 0 10px}
 <li><b>Racchetta:</b> tieni la mano aperta. Il palmo è il piatto delle corde, le dita indicano la testa della racchetta.</li>
 <li><b>Forza:</b> conta la velocità del braccio. Se esageri, la palla esce.</li>
 <li><b>Effetto:</b> dal basso in alto topspin, dall’alto in basso back.</li>
+<li><b>Corsa:</b> con Automatica il giocatore va da solo sulla palla. Con i miei passi lo sposti tu, spostandoti di lato: un passo ne vale quasi tre.</li>
 <li><b>Dritto o rovescio:</b> prepara il colpo dal lato che preferisci e il giocatore si sistema di conseguenza.</li>
 <li><b>A rete:</b> fai un passo verso lo schermo. Un passo indietro per tornare a fondo.</li>
 <li><b>Servizio:</b> alza la mano della racchetta: la palla sale. Poi colpisci verso il basso.</li>
@@ -99,7 +106,7 @@ details li{margin-bottom:6px}details ul{padding-left:20px;margin:0 0 10px}
 <p class="note" style="margin:0">Le immagini della videocamera vengono elaborate sul dispositivo e non vengono inviate né salvate.</p>
 <claude-share style="display:block;margin-top:12px"></claude-share>
 </div></div>
-<div id="calib" hidden><div id="arrow" aria-hidden="true"></div><div id="gauge" aria-hidden="true"><i id="needle"></i></div><div class="big" id="c1"></div><div class="sub" id="c2"></div><div id="bar"><i id="cb"></i></div><div class="two" style="max-width:560px;margin:auto"><button id="cskip">Salta la taratura</button><button id="cback">Indietro</button></div></div>
+<div id="calib" hidden><div id="cbox"><div id="arrow" aria-hidden="true"></div><div id="gauge" aria-hidden="true"><i id="needle"></i></div><div class="big" id="c1"></div><div class="sub" id="c2"></div><div id="bar"><i id="cb"></i></div><div id="live" class="note" style="margin:0 0 10px"></div><div class="two" style="max-width:560px;margin:auto"><button id="cskip">Salta la taratura</button><button id="cback">Indietro</button></div></div></div>
 <div class="sheet" id="pause" hidden><div class="card"><h2 id="pt">Pausa</h2><p id="pd"></p><button class="go" id="bres">Riprendi</button><div class="two"><button id="bmenu">Torna al menu</button></div></div></div>
 <script src="pose.js"></script>
 <script src="game.js"></script>

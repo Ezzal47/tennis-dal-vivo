@@ -96,7 +96,7 @@ const flash=new T.Sprite(new T.SpriteMaterial({map:dot,color:'#fffbe0',transpare
 
 const ARM=false; // true per rivedere mano e braccio
 /* racchetta e braccio di chi gioca: proporzioni reali, dalla spalla alla mano */
-const mine=new T.Group();sc.add(mine);const RSZ=1.12,myR=makeRacket('#d8352a',RSZ);mine.add(myR);
+const mine=new T.Group();sc.add(mine);const RSZ=1.3,myR=makeRacket('#d8352a',RSZ);mine.add(myR);
 const skinT=canvas(256,256,(g,w)=>{g.fillStyle='#d9a27c';g.fillRect(0,0,w,w);for(let i=0;i<5200;i++){const k=R();g.fillStyle=k<.5?'#e8b69222':k<.9?'#b9785422':'#8a4f3418';g.fillRect(R()*w,R()*w,1+R()*3,1+R()*3)}const c=g.createLinearGradient(0,0,w,0);c.addColorStop(0,'#a8654430');c.addColorStop(.5,'#ffd9b820');c.addColorStop(1,'#a8654430');g.fillStyle=c;g.fillRect(0,0,w,w)});
 const skin2=new T.MeshStandardMaterial({map:skinT,roughness:.62}),white=M('#fbfbf8',{roughness:.95}),shirt=M('#f2f3ef',{roughness:.95});
 // solido di rotazione tra due punti, con profilo muscolare
@@ -161,9 +161,9 @@ const api=window.Scene3D={
     const X=s.P.x,Z=-s.P.z,near=(c,side,over)=>{const d=over?V(.12*s.hs,1,-.12).normalize():V(side*.86,-.06+(c.y-1)*.5,-.34).normalize();if(h.rd&&d.dot(live)>-.2)d.multiplyScalar(.6).addScaledVector(live,.4).normalize();return[V(c.x,c.y,-c.z+.03).addScaledVector(d,-HEAD),d]};
     // posizione della mano e direzione della racchetta
     let p=V(h.x,h.y,-h.z),d=h.rd?V(h.rd[0],h.rd[1],-h.rd[2]).normalize():V((h.dx??0)*.75,(h.dy??1)*.75+.4,-.3).normalize(),bulge=0;const live=d.clone(),nn=h.rn?V(h.rn[0],h.rn[1],-h.rn[2]):V(0,0,-1);if(s.hit&&s.hit.k<.4||s.aim)nn.lerp(V(0,0,nn.z>0?1:-1),.5);if(cur.n.dot(nn)<0)cur.n.negate();cur.n.lerp(nn,Math.min(1,dt*14));
-    if(s.aim&&!s.hit){const[q,e]=near(s.aim,s.aim.side,s.aim.over),k=s.aim.w;q.z=Math.max(q.z,Z-.5);p.lerp(q,k);d.lerp(e,k).normalize()}
+    if(s.aim&&!s.hit){const[q,e]=near(s.aim,s.aim.side,s.aim.over),k=s.aim.w;p.lerp(q,k);d.lerp(e,k).normalize()}
     if(s.hit){const c=s.hit,t=c.k,[q,e]=near(c,c.side,c.over);bulge=Math.max(0,1-t/.18);
-      const k=1-(1-Math.min(1,t/.75))**2,back=sm((t-.4)/.55),fp=c.over?V(X-.28*s.hs,.95,Z-.3):V(X-c.side*.22,1.48+c.dy*.12,Z-.34),fd=c.over?V(-.45*s.hs,-.8,-.3):V(-c.side*.75,.6,.12),mp=c.over?V(X,1.6,Z-.55):V(X+c.side*.12,1.25,Z-.52),u=1-k;
+      const k=1-(1-Math.min(1,t/.75))**2,back=sm((t-.4)/.55),fp=c.over?V(X-.28*s.hs,.95,Z-.15):V(X-c.side*.3,1.45+c.dy*.12,Z-.1),fd=c.over?V(-.45*s.hs,-.8,-.3):V(-c.side*.75,.6,.12),mp=c.over?V(X,1.6,Z-.34):V(X+c.side*.12,1.25,Z-.36),u=1-k;
       const hp=q.multiplyScalar(u*u).addScaledVector(mp,2*u*k).addScaledVector(fp,k*k),hd=e.multiplyScalar(u*u).addScaledVector(V(c.over?0:c.side*.15,c.over?.25:.55,-1),2*u*k*.7).addScaledVector(fd,k*k).normalize();
       p=hp.lerp(p,back);d=hd.lerp(d,back).normalize();cur.p.copy(p);cur.d.copy(d);
     }else{const k=cur.ready?Math.min(1,dt*22):1;cur.ready=1;cur.p.lerp(p,k);cur.d.lerp(d,k).normalize()}
