@@ -1,0 +1,2 @@
+Corpo base, scheletro e pesi: MakeHuman (www.makehumancommunity.org), pubblicati con licenza CC0 1.0.
+Copyright (C) 2020 Data Collection AB, Joel Palmius, Jonas Hauquier. Vestiti, capelli e animazioni: originali di questo gioco.
