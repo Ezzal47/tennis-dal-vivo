@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Tennis dal vivo</title>
-<meta name="claude:search" content="Gioco del tennis in prima persona per iPhone, iPad e computer. La videocamera anteriore legge i movimenti del corpo: chi gioca mima dritto, rovescio, servizio e smash e la palla parte con direzione, forza ed effetto corrispondenti. Campo in terra rossa in 3D, discese a rete e volée, avversario automatico, punteggio reale, allenamento e comandi con il dito. Motion-controlled tennis game.">
+<meta name="claude:search" content="Gioco del tennis in prima persona per iPhone, iPad e computer. La videocamera anteriore legge i movimenti del corpo: chi gioca mima dritto, rovescio, servizio e smash e la palla parte con direzione, forza ed effetto corrispondenti. Campo in erba in 3D visto da dietro e dall'alto, discese a rete e volée, avversario automatico, punteggio reale, allenamento e comandi con il dito. Motion-controlled tennis game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tennis"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -78,7 +78,7 @@ details li{margin-bottom:6px}details ul{padding-left:20px;margin:0 0 10px}
 </style>
 <div class="sheet" id="menu"><div class="card">
 <h1>Tennis dal vivo</h1>
-<p>Lo schermo è il campo, tu sei il tennista. Nessun aiuto: contano tempo, gesto e direzione.</p>
+<p>Il giocatore corre da solo. Tu pensi al colpo: mimalo quando arriva la palla.</p>
 <div id="opts">
 <fieldset class="row"><legend>Comandi</legend><div class="seg" data-k="ctl"><button data-v="cam">Corpo</button><button data-v="touch">Dito</button></div></fieldset>
 <fieldset class="row"><legend>Mano della racchetta</legend><div class="seg" data-k="hand"><button data-v="R">Destra</button><button data-v="L">Sinistra</button></div></fieldset>
@@ -89,20 +89,19 @@ details li{margin-bottom:6px}details ul{padding-left:20px;margin:0 0 10px}
 <button class="go" id="bgo">Entra in campo</button>
 <p class="note" id="err" role="alert" style="margin:12px 0 0" hidden></p>
 <details><summary>Come si gioca</summary><ul>
-<li><b>Direzione:</b> conta dove finisce la mano. A sinistra del corpo la palla va a sinistra, davanti al petto va al centro, a destra va a destra.</li>
+<li><b>Direzione:</b> se colpisci in anticipo la palla va incrociata, se colpisci tardi va lungolinea. Conta anche dove finisce la mano: a sinistra o a destra del corpo.</li>
 <li><b>Racchetta:</b> tieni la mano aperta. Il palmo è il piatto delle corde, le dita indicano la testa della racchetta.</li>
 <li><b>Forza:</b> conta la velocità del braccio. Se esageri, la palla esce.</li>
 <li><b>Effetto:</b> dal basso in alto topspin, dall’alto in basso back.</li>
 <li><b>Corsa:</b> con Automatica il giocatore va da solo sulla palla. Con i miei passi lo sposti tu, spostandoti di lato: un passo ne vale quasi tre.</li>
-<li><b>Dritto o rovescio:</b> prepara il colpo dal lato che preferisci e il giocatore si sistema di conseguenza.</li>
 <li><b>A rete:</b> fai un passo verso lo schermo. Un passo indietro per tornare a fondo.</li>
 <li><b>Servizio:</b> alza la mano della racchetta: la palla sale. Poi colpisci verso il basso.</li>
 <li><b>Con il dito:</b> scorri verso il bersaglio. Per servire, tocca e poi scorri.</li></ul></details>
 <details><summary>Regolazioni</summary>
-<button id="bredo" style="width:100%;margin-bottom:14px">Rifai la taratura della mira</button>
+<button id="bredo" style="width:100%;margin-bottom:14px">Tara la mira con 12 colpi (facoltativo)</button>
 <div class="row"><label for="sens">Sensibilità ai gesti</label><input type="range" id="sens" min="0.6" max="1.6" step="0.05"></div>
 <div class="row"><label for="lat">Ritardo della videocamera (si regola da solo): <span id="latv"></span></label><input type="range" id="lat" min="-60" max="380" step="10"></div>
-<fieldset class="row"><legend>Suoni e voce dell’arbitro</legend><div class="seg" data-k="snd"><button data-v="1">Accesi</button><button data-v="0">Spenti</button></div></fieldset></details>
+<fieldset class="row"><legend>Suoni e voce dell’arbitro</legend><div class="seg" data-k="snd"><button data-v="2">Effetti e voce</button><button data-v="1">Solo effetti</button><button data-v="0">Spenti</button></div></fieldset></details>
 <p class="note" style="margin:0">Le immagini della videocamera vengono elaborate sul dispositivo e non vengono inviate né salvate.</p>
 <claude-share style="display:block;margin-top:12px"></claude-share>
 </div></div>
