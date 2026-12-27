@@ -87,9 +87,9 @@ const vv=(a)=>V(-a[0],a[1],a[2]);
 function pose(G,o,s,sx,near,dt){
   if(!G)return;G.visible=true;G.position.set(o.x,0,-o.z);G.rotation.y=near?Math.PI:0;G.scale.set(RS*sx,RS,RS);G.sha.position.set(o.x,.016,-o.z);
   const loc=p=>near?V(-(p.x-o.x)*sx/RS,p.y/RS,(p.z-o.z)/RS):V((p.x-o.x)*sx/RS,p.y/RS,-(p.z-o.z)/RS),S=G.st,k14=Math.min(1,dt*14),k9=Math.min(1,dt*9);
-  const run=o.run>0,ph=o.run||0,mv=V((near?-1:1)*(o.mx||0)*sx,0,(near?1:1)*(o.mz||0)),hh=s.hand,live=near&&hh.live&&hh.on;
-  let tc=s.t-(o.tc??-99);if(near&&tc>.62&&s.plan&&s.plan.at-s.t<.5&&!o.toss)tc=Math.min(-.1,s.t-s.plan.at);
-  const sv=near?(tc>=0?o.sv:!!s.plan?.smash):o.serving,cp=near&&tc<0?s.plan:o.cp,on=tc>-.5&&tc<.62&&!!cp,tos=near&&!!s.ball?.toss;
+  const run=o.run>0,ph=o.run||0,mv=V((near?-1:1)*(o.mx||0)*sx,0,(near?1:1)*(o.mz||0)),own=near||!!o.human,hh=(near?s.hand:o.hand)||{},pl=near?s.plan:o.plan,live=own&&hh.live&&hh.on;
+  let tc=s.t-(o.tc??-99);if(own&&tc>.62&&pl&&pl.at-s.t<.5&&!o.toss)tc=Math.min(-.1,s.t-pl.at);
+  const sv=own?(tc>=0?o.sv:!!pl?.smash):o.serving,cp=own&&tc<0?pl:o.cp,on=tc>-.5&&tc<.62&&!!cp,tos=near?!!s.ball?.toss:!!(o.human&&o.toss);
   let g=vv(KP.ready.g),d=vv(KP.ready.d),yaw=0,two=true,lean=.16,cr=run?.05:.10,jump=0,kind=null,off=null,hard=false;
   if(on){
     const c=loc(cp);kind=sv?'S':c.x<0?'F':'B';const q=KP[kind],cd=(sv?vv([.1,1,.12]):vv([kind==='F'?.9:-.9,cl((c.y-.95)*.9,-.55,.6),.36])).normalize(),cg=c.clone().addScaledVector(cd,-HL),bg=vv(q.b.g),bd=vv(q.b.d).normalize(),fg=vv(q.f.g),fd=vv(q.f.d).normalize();two=kind==='B';
@@ -98,7 +98,7 @@ function pose(G,o,s,sx,near,dt){
       if(tc>.4){const b=sm((tc-.4)/.22);g.lerp(vv(KP.ready.g),b);d.lerp(vv(KP.ready.d),b).normalize();yaw*=1-b}}
     const im=Math.max(0,1-Math.abs(tc)/.4);if(sv){lean=mix(-.12,.42,sm((tc+.25)/.45));jump=.16*Math.max(0,1-Math.abs(tc)/.22);cr=.1*(1-im);off=tc<-.02?V(.3,1.95-Math.max(0,(tc+.26)/.26)*.7,.3):V(.18,1.05,.2)}else{cr+=im*(.06+cl(1-c.y,0,.5)*.35);if(kind==='F')off=V(.42+im*.1,1.22,.28)}
   }
-  if(tos&&!on){const u=s.t-s.tossAt;yaw=-.6;lean=-.05;off=V(.24,u<.55?1.0+u*1.9:1.95,.34);two=false;if(!live){g=vv(KP.S.b.g);d=vv(KP.S.b.d).normalize()}}
+  if(tos&&!on){const u=s.t-(near?s.tossAt:o.tossAt);yaw=-.6;lean=-.05;off=V(.24,u<.55?1.0+u*1.9:1.95,.34);two=false;if(!live){g=vv(KP.S.b.g);d=vv(KP.S.b.d).normalize()}}
   if(live&&!(on&&tc>=0&&tc<.42)){ // tra un colpo e l'altro il braccio copia il tuo
     g=V(-(hh.x-o.x)*sx,cl(hh.y-.02,.55,2),cl(hh.z-o.z,.06,.5));if(hh.rd)d=V(-hh.rd[0]*sx,hh.rd[1],Math.abs(hh.rd[2])*.8+.1).normalize();else d=V(-(hh.dx||0)*sx,(hh.dy??1)+.3,.3).normalize();yaw=cl((g.x+.15)*1.1,-.9,.9)*.8;two=false;off??=V(.24,1.08,.3)}
   const kk=hard?1:k14*1.25;S.g.lerp(g,Math.min(1,kk));S.d.lerp(d,Math.min(1,kk)).normalize();S.yaw+=(yaw-S.yaw)*Math.min(1,dt*18);S.lean+=(lean-S.lean)*k9;S.cr+=(cr-S.cr)*k9;S.jump+=(jump-S.jump)*Math.min(1,dt*20);S.mv.lerp(run?mv:V(0,0,0),k9);S.run+=((run?1:0)-S.run)*Math.min(1,dt*10);
@@ -147,7 +147,7 @@ const api=window.Scene3D={A,
     if(cheer>0){cheer-=dt;for(let i=(clock*60|0)%3;i<pts.length;i+=3){const p=pts[i],y=p[1]+Math.max(0,Math.sin(clock*10+i*1.7))*.2*cl(cheer,0,1);m4.makeTranslation(p[0],y+.22,p[2]);cB.setMatrixAt(i,m4);m4.makeTranslation(p[0],y+.63,p[2]);cH.setMatrixAt(i,m4);m4.makeTranslation(p[0]*1.0008,y+.655,p[2]-(p[3]?0:.02));cA.setMatrixAt(i,m4)}for(const m of[cB,cH,cA])m.instanceMatrix.needsUpdate=true}
     for(const f of snaps){f.t-=dt*(cheer>0?4:1);if(f.t<0){f.t=.6+R()*3;const p=pts[R()*pts.length|0];f.position.set(p[0],p[1]+.6,p[2]+.2);f.life=.12}f.life=(f.life||0)-dt;f.material.opacity=f.life>0?.95:0;f.scale.setScalar(1.3)}
     if(netShake>0){netShake=Math.max(0,netShake-dt*1.6);net.position.z=Math.sin(clock*38)*.05*netShake;net.rotation.x=Math.sin(clock*30)*.05*netShake}
-    pose(A.rival,s.O,s,1,false,dt);if(A.me){if(s.playing)pose(A.me,s.P,s,s.hs,true,dt);else A.me.visible=false;A.me.sha.visible=A.me.visible}
+    pose(A.rival,s.O,s,s.O.human?s.O.hsx||1:1,false,dt);if(A.me){if(s.playing)pose(A.me,s.P,s,s.hs,true,dt);else A.me.visible=false;A.me.sha.visible=A.me.visible}
     target.visible=!!s.mark;if(s.mark){const a=s.t-s.mark.t;target.position.set(s.mark.x,.03,-s.mark.z);target.scale.setScalar(1.4-Math.min(1,a*4)*.55);target.material.opacity=cl(1.3-a,0,.9)}
     star.visible=!!s.hit&&s.hit.k<.4;if(star.visible){star.position.set(s.hit.x,s.hit.y,-s.hit.z);star.scale.setScalar((s.hit.smash?1.5:.7)*(.6+s.hit.k*1.5));star.material.opacity=(1-s.hit.k/.4)*.7}
     if(cfT>0){cfT-=dt;conf.visible=cfT>0;cf.forEach((c,i)=>{c.p.addScaledVector(c.v,dt);c.p.x+=Math.sin(clock*3+i)*dt*.6;if(c.p.y<.03)c.p.y=.03;qq.setFromEuler(ee.set(clock*5+c.r,clock*3+i,c.r));m4.compose(c.p,qq,one);conf.setMatrixAt(i,m4)});conf.instanceMatrix.needsUpdate=true}
