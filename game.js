@@ -403,8 +403,8 @@ for(const s of document.querySelectorAll('.seg')){const k=s.dataset.k,sync=()=>s
 /* collegamento */
 function duoUI(){
   const d=duo(),ok=Net.usable();$('duo').hidden=!d;if(!d)return;$('duoNo').hidden=ok;$('duoYes').hidden=!ok;
-  $('dst').textContent=Net.ok?`Collegati. Ritardo ${Math.round(Net.rtt*500)} ms. Ora toccate entrambi «Entra in campo».`:Net.state||'Uno crea la partita, l’altro inserisce il codice.';$('dst').className=Net.ok?'good':Net.err?'bad':'';
-  $('dcode').textContent=Net.code;$('dcode').hidden=$('dshare').hidden=!Net.code||Net.ok;$('dforms').hidden=Net.ok||!!Net.code||!!Net.peer;$('dstop').hidden=!(Net.ok||Net.peer);
+  $('dst').textContent=Net.ok?`Collegati${Net.direct?' direttamente':' tramite ponte'}, ritardo ${Math.round(Net.rtt*500)} ms. Ora toccate entrambi «Entra in campo».`:Net.state||'Uno crea la partita, l’altro inserisce il codice.';$('dst').className=Net.ok?'good':Net.err?'bad':'';
+  $('dcode').textContent=Net.code;$('dcode').hidden=$('dshare').hidden=!Net.code||Net.ok;$('dforms').hidden=Net.ok||!!Net.code||Net.busy;$('dstop').hidden=!(Net.ok||Net.busy);
 }
 Net.onState=duoUI;$('dnew').onclick=()=>{$('err').hidden=true;Net.create()};const joinNow=()=>{$('err').hidden=true;$('din').blur();Net.join($('din').value)};$('djoin').onclick=joinNow;$('din').onkeydown=e=>{if(e.key==='Enter')joinNow()};$('dstop').onclick=()=>{if(Net.ok)Net.send({k:'bye'});endDuo();setTimeout(()=>{Net.close();Net.say('')},200)};
 $('dshare').onclick=async()=>{const u=location.origin+location.pathname+'?codice='+Net.code;try{if(navigator.share)await navigator.share({title:'Tennis dal vivo',text:'Sfidami a tennis! Codice '+Net.code,url:u});else{await navigator.clipboard.writeText(u);$('dshare').textContent='Link copiato'}}catch(e){}};
