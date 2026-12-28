@@ -46,7 +46,7 @@ class SwingDetector{
     const side=Math.abs(c.vx)<c.sp*.25?(Math.sign(c.st.x)||1):-Math.sign(c.vx);
     // apertura alta: la mano scende e poi risale verso la palla, conta la risalita
     const rise=s.y-c.lo,loop=c.vy<0&&rise>.13,vy=loop?c.sp*Math.min(.7,rise*1.6):c.vy;
-    return{t:c.t,t0:c.t0,speed:c.sp,power:Math.max(0,Math.min(1.15,(c.sp-this.th)/(this.max-this.th))),vx:c.vx,vy,hy:loop?c.lo:c.y,side,over:!loop&&c.high&&c.vy<0&&Math.abs(c.vx)<c.sp*.75,
+    return{t:c.t,t0:c.t0,speed:c.sp,power:Math.max(0,Math.min(1.15,(c.sp-this.th)/(this.max-this.th))),vx:c.vx,vy,dvy:c.vy,hy:loop?c.lo:c.y,side,over:!loop&&c.high&&c.vy<0&&Math.abs(c.vx)<c.sp*.75,
       f:[fx/.2,(fx-c.st.x)/.35,(s.nx||0)/.06,((s.sw??1)-.85)/.15,(s.yaw||0)/.3,((s.bx||0)-(c.st.bx||0))/.08,s.y/.25,(c.pa||0)/.4,c.x/.2,c.vx/c.sp]};
   }
 }

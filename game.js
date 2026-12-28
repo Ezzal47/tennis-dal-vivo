@@ -123,7 +123,9 @@ const big=LEN()>0&&tally(w,why);G.phase='end';plan=null;swing=null;G.endT=G.t;
   const nx=over?()=>gameOver(w):nextPoint;G.since=(G.since??9)+1;if((over||big&&G.since>3)&&!G.live&&+cfg.rep&&G.rec.length>40){G.since=0;after(1.9,()=>replay(w,nx))}else after(over?1.6:2.3,nx);
 }
 // Replay: gli ultimi istanti dello scambio, rallentati e ripresi da bordo campo
-function replay(w,f){const R=G.rec.filter(s=>s.t<=G.endT+.45);G.rec=[];if(R.length<30)return f();const e=R.at(-1).t,a=Math.max(R[0].t,e-2.9);ball=null;msg('');$('board').hidden=true;$('shot').textContent='Replay';shotT=0;G.rp={R:R.filter(s=>s.t>=a),a,t0:G.t,end:G.t+(e-a)/.55,w,f}}
+function replay(w,f){const R=G.rec.filter(s=>s.t<=G.endT+.45);G.rec=[];if(R.length<30)return f();const e=R.at(-1).t,a=Math.max(R[0].t,e-2.9);ball=null;msg('');$('board').hidden=true;$('shot').textContent='Replay';shotT=0;const Q=R.filter(s=>s.t>=a);let lb=null;const q0=Q.map(s=>{const o=w?s.O:s.P,b=lb=s.ball||lb||o;return[s.t,b.x*.72+o.x*.28,clamp(b.y,.4,4)*.72+.31,b.z*.72+o.z*.28]});
+  const look=q0.map(([t])=>{let n=0,v=[0,0,0];for(const p of q0){const d=(p[0]-t)/.16;if(Math.abs(d)<3){const k=Math.exp(-d*d/2);n+=k;for(let i=0;i<3;i++)v[i]+=p[i+1]*k}}return v.map(x=>x/n)});
+  G.rp={R:Q,look,a,t0:G.t,end:G.t+(e-a)/.55,w,f}}
 function endReplay(){const f=G.rp.f;G.rp=null;$('shot').textContent='';board();f()}
 function nextPoint(){
   ball=null;trail=[];G.rec=[];G.slip=0;swing=flight=null;O.tx=0;O.tz=12.6;O.serving=false;O.goal=null;P.tz=-12.8;const s=score,d=(s.p[0]+s.p[1])%2;G.side=d?-1:1;
@@ -168,21 +170,22 @@ const model=side=>cfg.aim4?.[cfg.hand+(side===hs()?'F':'B')]||Aim.std(side);
 const ckey=side=>cfg.hand+(side===hs()?'F':'B'),med=a=>[...a].sort((x,y)=>x-y)[a.length>>1]||0;
 // Direzione: dove porti la mano (e il peso del corpo) alla fine del gesto. Niente anticipo, niente caso.
 // Il centro è a metà tra i tuoi finali più a sinistra e più a destra, non il tuo colpo più frequente.
-const PRI={F:s=>-.12*s,B:s=>-.12*s,S:()=>-.12*hs()},rawDir=s=>s.f[0]*.2+clamp(s.f[5]*.08,-.2,.2)*.8;
+const PRI={F:s=>-.12*s,B:s=>-.12*s,S:()=>-.12*hs(),M:()=>-.1*hs()},rawDir=s=>s.f[0]*.2+clamp(s.f[5]*.08,-.2,.2)*.8;
 function span(key,side){const c=PRI[key](side),h=[...(cfg.fin?.[cfg.hand+key]||[]),c-.24,c+.24].sort((a,b)=>a-b),q=p=>h[Math.round((h.length-1)*p)];const a=q(.12),b=q(.88);return{m:(a+b)/2,w:clamp((b-a)/2,.15,.34)}}
 function aimDir(s,side,key){
   if(s.dir!=null)return s.dir;if(s.blind)return 0;key??=side===hs()?'F':'B';
-  const d=key!=='S'&&cfg.aim4?.[ckey(side)]?Aim.dir(cfg.aim4[ckey(side)],s.f)/.85:(z=>(rawDir(s)+(s.pred||0)-z.m)/z.w)(span(key,side));
+  const d=key!=='S'&&key!=='M'&&cfg.aim4?.[ckey(side)]?Aim.dir(cfg.aim4[ckey(side)],s.f)/.85:(z=>(rawDir(s)+(s.pred||0)-z.m)/z.w)(span(key,side));
   return .95*Math.tanh(1.3*d*Math.abs(d)**.8); // tre zone nette: sinistra, centro, destra
 }
 function learn(s,side,key){
   key??=side===hs()?'F':'B';const c=cfg.fin??={},k=cfg.hand+key;(c[k]??=[]).push(rawDir(s));if(c[k].length>20)c[k].shift();
   const v=cfg.spd??=[];v.push(s.speed);if(v.length>12)v.shift();if(v.length>=4){const q=[...v].sort((a,b)=>a-b)[v.length*.7|0];cfg.max+=(clamp(q*1.25,4,18)-cfg.max)*.35;Body.det.max=cfg.max}save();
 }
+const okey=f=>f.serve?'S':f.smash?'M':null; // servizio e schiacciata hanno una mira a parte
 function strokeParams(p,s,fl){
   const pw=s.power,up=s.vy/s.speed,k=fl.side,late=G.warm>0||TGT()?0:Math.min(1,Math.abs(fl.dt)/win());
   const off=clamp((late-.45)*.9,0,.6),n=fl.n;
-  let dir=aimDir(s,k,fl.serve?'S':null),v,tz,spin,as=2;
+  let dir=aimDir(s,k,okey(fl)),v,tz,spin,as=2;
   if(fl.serve){
     return{tx:-fl.sd*2.05+dir*1.55+n[0]*off*.9,tz:4.7+1.1*Math.min(1,pw)+Math.max(0,pw-1.02)*9+n[1]*off*1.4,v:22+26*pw,spin:'flat',as:14,off}}
   const smash=fl.smash;
@@ -198,7 +201,7 @@ function strokeParams(p,s,fl){
 function fly(p,s,fl){
   const q=strokeParams(p,s,fl),o=aim(p,q.tx,Math.max(2,q.tz),q.v,q.spin,q.as);fl.off=q.off;
   if(q.off>.8&&!fl.serve){o.vy+=2.2*Math.abs(fl.n[2]);o.vx+=fl.n[0]*3} // presa di telaio
-  launch(o,0,fl.serve?-fl.sd:0);ball.special=fl.name&&fl.name!=='Back'?1:0;if(G.live)sendShot(s,fl);P.tx=fl.serve?0:clamp(P.x*.3,-1.5,1.5);P.tz=base;P.mark={x:o.x+o.vx*(o.T||0),z:Math.max(2,q.tz),t:G.t};return q;
+  launch(o,0,fl.serve?-fl.sd:0);ball.special=fl.name&&fl.name!=='Back'?1:0;if(G.live&&!(fl.smash&&s.blind))sendShot(s,fl);P.tx=fl.serve?0:clamp(P.x*.3,-1.5,1.5);P.tz=base;P.mark={x:o.x+o.vx*(o.T||0),z:Math.max(2,q.tz),t:G.t};return q;
 }
 function contact(){
   const s=swing.s,dt=swing.dt,b=ball,srv=G.phase==='toss',k=srv?hs():P.side||1;swing.done=true;
@@ -211,7 +214,7 @@ function contact(){
   P.tc=G.t;P.cp={x:b.x,y:b.y,z:b.z};P.hs=k;P.sv=srv||fl.smash;
   hitFx={k:0,hold:.05,x:b.x,y:b.y,z:b.z,side:k,smash:fl.smash,over:srv||fl.smash,dx:srv||fl.smash?-hs()*.4:-k*Math.max(.5,Math.abs(s.vx/s.speed)),dy:clamp(s.vy/s.speed,-.8,1)};
   const part=s.start&&s.dir==null,q=fly({x:b.x,y:Math.max(.3,b.y),z:b.z},part?{...s,blind:true,power:Math.min(1,s.power+.3)}:s,fl);
-  sHit(fl.smash?1:s.power*.8+.1,q.off);if(part)flight=fl;else{if(fl.name)shot(fl.name);if(TGT())judge(k)}
+  sHit(fl.smash?1:s.power*.8+.1,q.off);if(part){flight=fl;G.wait=0}else{if(fl.name)shot(fl.name);if(TGT())judge(k)}
 }
 const TOSS=1.07; // la palla è al punto più alto raggiungibile dalla racchetta
 function toss(){if(G.live)Net.send({k:'toss'});G.phase='toss';G.tossAt=G.t;msg('');ball={x:P.x+.22*hs(),y:1.75,z:P.z+.5,vx:0,vy:6.5,vz:0,spin:'flat',b:0,toss:true};trail=[]}
@@ -222,7 +225,10 @@ function fault(why){
 }
 function onSwing(s){
   if(G.mode!=='play'||G.paused)return;if(G.rp){if(s.start&&G.t-G.rp.t0>.8)endReplay();return}
-  const touch=s.dir!=null,now=G.t+G.slip,lag=Math.max(0,performance.now()/1000-(s.start?s.t0:s.t))+(touch?0:cfg.lat/1000);
+  const touch=s.dir!=null,over=!touch&&(G.phase==='toss'||G.phase==='rally'&&ball?.who===1&&plan?.smash);
+  // sopra la testa, il braccio che sale è il caricamento: conta solo quando scende
+  if(over&&(s.start||s.end&&(!swing||swing.done)&&!flight)){if(s.dvy>s.speed*.5)return;if(s.end)s={...s,end:false,start:true,t0:s.t-.06}}
+  const now=G.t+G.slip,lag=Math.max(0,performance.now()/1000-(s.start?s.t0:s.t))+(touch?0:cfg.lat/1000);
   if(s.start||touch){
     if(swing&&!swing.done)return;
     const at=G.phase==='toss'?G.tossAt+TOSS:G.phase==='rally'&&ball?.who===1&&plan?plan.at:null;if(at==null)return;
@@ -234,7 +240,7 @@ function onSwing(s){
     swing={s,dt,at,Tc:Math.max(Tc,now,at-.05),done:false};return;
   }
   if(s.fin){ // il finale del gesto decide la direzione
-    if(flight&&TGT()&&!flight.serve)teach(s,flight.side);if(flight){learn(s,flight.side,flight.serve?'S':null);if(flight.raw!=null){const b=cfg.pre??={},k=pkey(flight);(b[k]??=[]).push(rawDir(s)-flight.raw);if(b[k].length>9)b[k].shift()}}
+    if(flight&&TGT()&&!flight.serve)teach(s,flight.side);if(flight){learn(s,flight.side,okey(flight));if(flight.raw!=null){const b=cfg.pre??={},k=pkey(flight);(b[k]??=[]).push(rawDir(s)-flight.raw);if(b[k].length>9)b[k].shift()}}
     if(flight&&ball?.who===0&&ball.live&&ball.b===0&&ball.z<5&&G.t-flight.t<.8)refine(s);if(flight?.name)shot(flight.name);
     if(flight&&TGT())judge(flight.side);flight=null;swing=null;return;
   }
@@ -242,7 +248,7 @@ function onSwing(s){
   if(swing.miss)return;const e=now-lag-swing.at; // scarto medio = ritardo della videocamera: si corregge da solo
   if(s.end&&s.dir==null&&Math.abs(e)<.6&&s.speed>cfg.max*.5)sync(e); // solo colpi decisi, non la preparazione
   if(!swing.done){swing.s=s;return}
-  if(flight&&ball?.who===0&&ball.live&&ball.z<2&&G.t-flight.t<.5){flight.raw=rawDir(s);refine({...s,pred:med(cfg.pre?.[pkey(flight)]||[-.18*flight.side*(flight.serve?0:1)])})}
+  if(flight&&ball?.who===0&&ball.live&&ball.z<2&&G.t-flight.t<.5){flight.raw=rawDir(s);refine({...s,pred:med(cfg.pre?.[pkey(flight)]||[-.18*flight.side*(okey(flight)?0:1)])})}
 }
 // Ritardo residuo: mediana degli ultimi colpi, così un gesto sbagliato non lo sposta. Nel riscaldamento si adegua subito.
 function sync(e){
@@ -251,7 +257,7 @@ function sync(e){
 }
 function newSession(exact){ST.e=[];G.warmed=false;cfg.lat=exact?40:cfg.lat>20&&cfg.lat<250?cfg.lat:110}
 // A metà gesto stima già dove finirà la mano, da quanto di solito manca alla fine: così la palla parte giusta da subito.
-const pkey=f=>cfg.hand+(f.serve?'S':f.side===hs()?'F':'B');
+const pkey=f=>cfg.hand+(okey(f)||(f.side===hs()?'F':'B'));
 // Allenamento alla mira: qui si sa dove volevi tirare, quindi il gioco impara com'è fatto ogni tuo colpo
 function teach(s,side){const k=ckey(side),S=((cfg.samp??={})[k]??=[]);S.push({f:s.f.map(v=>Math.round(v*1e3)/1e3),y:G.want*.85});if(S.length>36)S.shift();
   if(S.length>=7&&[-1,0,1].every(w=>S.some(q=>Math.sign(q.y)===w)))(cfg.aim4??={})[k]=Aim.fit(S);save()}
@@ -310,7 +316,9 @@ const go=(o,k,t,v,dt)=>{const d=t-o[k];o[k]+=clamp(d,-v*dt,v*dt);return Math.abs
 const lagNow=()=>cfg.ctl==='cam'?clamp(cfg.lat/1000+(Body.exact?(Body.age||60)/1000:0)+.03,.04,.28):0;
 function update(dt){
   if(G.rp){G.t+=dt;if(G.t>=G.rp.end)endReplay();return}
-  if(ball?.live&&plan&&G.phase==='rally'&&G.t>=plan.at-.02){const H=ball.who===1?(P.tried==='hit'?0:lagNow()):G.live?(O.lag||0):0;if(G.slip<H){G.slip+=dt*.78;dt*=.22}}
+  if(flight?.smash&&ball?.who===0){ // attesa del finale: al massimo il ritardo della videocamera più mezzo gesto
+    if(G.wait<lagNow()+.34){G.wait+=dt;dt*=.07}else if(G.live&&!flight.sent)sendShot({power:.8},flight)}
+  else if(ball?.live&&plan&&G.phase==='rally'&&G.t>=plan.at-.02){const H=ball.who===1?(P.tried==='hit'?0:lagNow()):G.live?(O.lag||0):0;if(G.slip<H){G.slip+=dt*.78;dt*=.22}}
   G.t+=dt;for(const t of timers.splice(0))t.t<=G.t?t.f():timers.push(t);
   if(cfg.ctl==='cam'){const S=Body.scale;if(Body.pose&&S){G.ref=G.ref?Math.min(G.ref+(S<G.ref?(S-G.ref)*Math.min(1,dt*.25):0),G.ref):S;const k=clamp((S/G.ref-1.1)/.22,0,1);base+=(-12.8+k*9.6-base)*Math.min(1,dt*5)}}
   else base+=((wantNet?-3.4:-12.8)-base)*Math.min(1,dt*6);
@@ -378,8 +386,9 @@ function draw(dt=.016){
     handState();let aim=null;if(swing&&!swing.done&&ball)aim={x:ball.x,y:ball.y,z:ball.z,side:P.side||hs(),over:!!ball.toss,w:clamp(1-(swing.Tc-G.t)/.09,.35,1)};
     let b=ball;if(!b&&O.toss){const k=G.t-O.tossAt,y=1.75+6.5*k-4.9*k*k;if(y<1.1&&k>.6)O.toss=false;else b={x:O.x-.22*(O.hsx||1),y,z:O.z-.5}}else if(!b&&O.serving&&O.tc>G.t){const k=G.t-(O.tc-1.1);b={x:O.x+(k<0?-.35:mixn(-.35,.25,k/1.1)),y:k<0?1.8:1.6+6.75*k-4.9*k*k,z:O.z-.45}}
     const S={t:G.t,cam,P,O,ball:b,trail,marks,calm,hand,hs:hs(),tossAt:G.tossAt,aim,hit:hitFx&&hitFx.k<1?hitFx:null,back:ball?.spin==='slice',plan:ball?.who===1&&G.phase==='rally'?plan:null,mark:P.mark&&G.t-P.mark.t<1.3&&G.phase!=='serve'?P.mark:null,playing:G.mode==='play',want:TGT()&&G.mode==='play'&&G.want!=null?G.want*2.7:null};
-    if(G.rp){const q=G.rp,t=q.a+(G.t-q.t0)*.55;let i=q.i||0;while(i<q.R.length-1&&q.R[i+1].t<=t)i++;const f=q.R[i],d=q.i==null?.016:f.t-q.R[q.i].t;q.i=i;const o=q.w?f.O:f.P,z=q.w?1:-1,B=f.ball||o;q.lx=mixn(q.lx??o.x*.6,o.x*.6+(B.x||0)*.3,.06);q.lz=mixn(q.lz??o.z*.8,o.z*.72+(B.z||0)*.2,.06);
-      window.Scene3D.render({...f,cam:{x:6.4,y:1.8,z:z*5.6,look:[q.lx,1.1,q.lz]}},d);}
+    if(G.rp){const q=G.rp,t=q.a+(G.t-q.t0)*.55;let i=q.i||0;while(i<q.R.length-1&&q.R[i+1].t<=t)i++;const f=q.R[i],n=q.R[i+1],k=n?clamp((t-f.t)/(n.t-f.t||1),0,1):0,at=n?mixn(f.t,n.t,k):f.t,d=q.at==null?.016:at-q.at;q.i=i;q.at=at;
+      const mv=(a,b)=>a&&b&&Math.hypot(a.x-b.x,a.z-b.z)<2?{...a,x:mixn(a.x,b.x,k),y:mixn(a.y,b.y,k),z:mixn(a.z,b.z,k)}:a,L=q.look[i].map((v,j)=>n?mixn(v,q.look[i+1][j],k):v),z=q.w?1:-1;
+      window.Scene3D.render({...f,t:at,ball:mv(f.ball,n?.ball),P:n?{...f.P,x:mixn(f.P.x,n.P.x,k),z:mixn(f.P.z,n.P.z,k)}:f.P,O:n?{...f.O,x:mixn(f.O.x,n.O.x,k),z:mixn(f.O.z,n.O.z,k)}:f.O,cam:{x:8.4,y:3.3,z:z*18.2,look:L}},d);}
     else{if(G.mode==='play'&&!G.paused&&!G.live&&+cfg.rep&&LEN()>0&&(G.phase==='rally'||G.phase==='toss'||G.phase==='end'&&G.t-G.endT<.5)){const R=G.rec;R.push({...S,cam:0,P:{...P},O:{...O},ball:b?{...b}:null,trail:trail.slice(),hand:{...hand},plan:S.plan?{...S.plan}:null,hit:S.hit?{...S.hit}:null,mark:null,aim:null,marks:null});while(R.length&&G.t-R[0].t>4.5)R.shift()}
       window.Scene3D.render(S,dt)}
   }
