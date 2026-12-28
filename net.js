@@ -1,7 +1,7 @@
 // Partita in due. Tre strade in parallelo: due ponti pubblici MQTT (EMQX e HiveMQ), che passano da quasi ogni rete,
 // e il collegamento diretto WebRTC (PeerJS), più rapido, usato quando riesce. I messaggi sono numerati: nessun colpo si perde o si ripete.
 {
-const V=2,ID='tdv-ez47-',CH='23456789',TOP='tdv-ez47/v2/',BR=window.NET_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const V=3,ID='tdv-ez47-',CH='23456789',TOP='tdv-ez47/v3/',BR=window.NET_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const enc=new TextEncoder(),dec=new TextDecoder(),str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]};
 // Client MQTT 3.1.1 minimo, solo ciò che serve: iscrizione e invio.
 class Bridge{

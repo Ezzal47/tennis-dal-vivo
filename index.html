@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Tennis dal vivo</title>
-<meta name="claude:search" content="Gioco del tennis in prima persona per iPhone, iPad e computer. La videocamera anteriore legge i movimenti del corpo: chi gioca mima dritto, rovescio, servizio e smash e la palla parte con direzione, forza ed effetto corrispondenti. Stadio in notturna con campo in cemento blu e atleti realistici in 3D visto da dietro e dall'alto, discese a rete e volée, avversario automatico, punteggio reale, allenamento e comandi con il dito. Motion-controlled tennis game.">
+<meta name="claude:search" content="Gioco del tennis in prima persona per iPhone, iPad e computer. La videocamera anteriore legge i movimenti del corpo: chi gioca mima dritto, rovescio, servizio e smash e la palla parte con direzione, forza ed effetto corrispondenti. Stadio in notturna su cemento, terra rossa ed erba, tornei, statistiche e replay e atleti realistici in 3D visto da dietro e dall'alto, discese a rete e volée, avversario automatico, punteggio reale, allenamento e comandi con il dito. Motion-controlled tennis game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tennis"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -25,7 +25,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 
 <style>
 .board{position:absolute;top:calc(10px + var(--st));left:calc(12px + var(--sl));display:grid;grid-template-columns:auto 38px 58px;font-size:22px;font-weight:600;border-radius:8px;overflow:hidden;background:#081528;line-height:36px}
-.board>*{padding:0 10px;text-align:center}.board .n{text-align:left;padding-right:18px}.board .p{background:var(--ball);color:#17240a;font-weight:700}
+.board>*{padding:0 10px;text-align:center}.board .n{text-align:left;padding-right:18px}.board b{font-weight:inherit}.board .p{background:var(--ball);color:#17240a;font-weight:700}
 .n i{display:inline-block;width:9px;height:9px;border-radius:9px;margin-left:8px;background:transparent}.n i.on{background:var(--ball)}
 #tools{position:absolute;top:calc(10px + var(--st));right:calc(12px + var(--sr))}
 #bnet{position:absolute;right:calc(12px + var(--sr));bottom:calc(18px + var(--sb));background:#081528;min-height:56px;font-size:22px}
@@ -38,13 +38,11 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #cam{position:absolute;overflow:hidden;background:#081528;border-radius:12px;pointer-events:none;right:calc(12px + var(--sr));bottom:calc(14px + var(--sb));width:clamp(104px,20vmin,190px);aspect-ratio:3/4}
 #cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 #cam.under{inset:0;width:auto;aspect-ratio:auto;border-radius:0;z-index:-1}
-#arrow{font:700 clamp(90px,26vmin,240px)/.9 system-ui,sans-serif;color:var(--ball)}#arrow:empty{display:none}
-#gauge{position:relative;height:16px;max-width:420px;margin:0 auto 12px;border-radius:9px;background:linear-gradient(90deg,#081528 33%,#1d4c86 33% 67%,#081528 67%);visibility:hidden}#gauge.on{visibility:visible}#needle{position:absolute;top:-5px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--ball);left:50%;transition:left .15s}
 #cam.full{inset:0;width:auto;aspect-ratio:auto;border-radius:0}
 #cam.full video{opacity:.75}
 @media(max-height:500px){#msg{top:calc(12px + var(--st));left:210px;right:110px}#cam{width:92px}}
 </style>
-<div class="board" id="board" hidden><span class="n">Tu<i id="s0"></i></span><span id="g0">0</span><span class="p" id="p0">0</span><span class="n">Rivale<i id="s1"></i></span><span id="g1">0</span><span class="p" id="p1">0</span></div>
+<div class="board" id="board" hidden><span class="n">Tu<i id="s0"></i></span><span id="g0">0</span><span class="p" id="p0">0</span><span class="n"><b id="nO">Rivale</b><i id="s1"></i></span><span id="g1">0</span><span class="p" id="p1">0</span></div>
 <div id="cam" hidden><video id="video" playsinline muted autoplay></video><canvas id="skel"></canvas></div>
 <div id="msg" role="status"><div class="big" id="m1"></div><div class="sub" id="m2"></div></div>
 <div id="shot"></div>
@@ -58,11 +56,12 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .row{margin:0 0 12px;border:0;padding:0}.row legend,.row label{font-weight:600;font-size:15px;padding:0;margin-bottom:5px;display:block}
 .seg{display:flex;gap:4px;background:#081528;border-radius:12px;padding:4px}
 .seg button{flex:1;font-size:18px;min-height:44px;padding:4px 6px;background:transparent}
-.seg button[aria-pressed=true]{background:#fff;color:#0c1f3a}
+.seg[data-k=len] button,.seg[data-k=run] button{flex:1 1 auto;font-size:17px;padding:4px 3px}.seg button[aria-pressed=true]{background:#fff;color:#0c1f3a}
 .go{width:100%;background:var(--ball);color:#17240a;font-size:25px;font-weight:700;min-height:58px;margin-top:4px}
 .two{display:flex;gap:10px;margin-top:10px}.two button{flex:1}
 input[type=range]{width:100%;height:36px;accent-color:var(--ball);margin:0}
-#duo{background:#081528;border-radius:12px;padding:14px;margin:0 0 12px}#duo p{margin:0 0 10px}#duo .good{color:var(--ball);font-weight:600}#duo .bad{color:#ffb4a3}#duo button{width:100%;margin-top:8px}#dforms button{margin-top:0}
+.box{background:#081528;border-radius:12px;padding:14px;margin:0 0 12px}.box p{margin:0 0 10px}#tt{font:700 26px/1.1 "Barlow Condensed",system-ui,sans-serif}#tour details{margin:0}#tour p{margin:4px 0 0}
+table{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}td,th{padding:5px 6px;text-align:right;font-weight:500}th{font-weight:600}tr>:first-child{text-align:left}#trank td:nth-child(2){text-align:left}#trank .me{background:var(--ball);color:#17240a;font-weight:700}#stats{margin:0 0 14px}#stats tr:first-child th{color:#c9d8ec}#stats tr+tr{border-top:1px solid #ffffff1f}#duo .good{color:var(--ball);font-weight:600}#duo .bad{color:#ffb4a3}#duo button{width:100%;margin-top:8px}#dforms button{margin-top:0}
 #dcode{font:700 62px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.12em;text-align:center;color:var(--ball);margin:4px 0 6px;-webkit-user-select:text;user-select:text}
 .join{display:flex;gap:8px;margin-top:8px}.join input{flex:1;font:600 24px "Barlow Condensed",system-ui,sans-serif;letter-spacing:.1em;text-align:center;border:0;border-radius:10px;background:#fff;color:#0c1f3a;min-height:48px;-webkit-user-select:text;user-select:text}#duo .join button{width:auto}
 details{margin:6px 0 12px}summary{min-height:44px;line-height:44px;font-weight:600;cursor:pointer}
@@ -75,7 +74,7 @@ details li{margin-bottom:6px}details ul{padding-left:20px;margin:0 0 10px}
 @media(orientation:landscape){ /* in orizzontale il testo sta di fianco al video, non sopra */
 #calib{left:58%;top:0;padding:calc(10px + var(--st)) calc(14px + var(--sr)) calc(10px + var(--sb)) 14px;background:#0c1f3a;display:flex;overflow:auto}#calib[hidden]{display:none}
 #cbox{margin:auto;width:100%}#cam.full{right:42%}
-#arrow{font-size:min(24vh,200px)!important;line-height:.8!important}#calib .big{font-size:clamp(22px,8vh,54px)}#calib .sub{font-size:clamp(15px,4.6vh,26px);margin:4px 0 8px}#gauge{margin-bottom:8px}#calib button{font-size:17px;min-height:44px;padding:4px 8px}}
+#calib .big{font-size:clamp(22px,8vh,54px)}#calib .sub{font-size:clamp(15px,4.6vh,26px);margin:4px 0 8px}#calib button{font-size:17px;min-height:44px;padding:4px 8px}}
 @media(orientation:landscape) and (max-height:500px){#msg .big{font-size:26px}#msg .sub{font-size:16px}#msg{left:225px!important;right:120px!important}.board{font-size:18px;line-height:28px;grid-template-columns:auto 30px 46px}}
 #bar{height:12px;border-radius:9px;background:#081528;overflow:hidden;max-width:560px;margin:0 auto 12px}#bar i{display:block;height:100%;width:0;background:var(--ball)}
 </style>
@@ -83,41 +82,49 @@ details li{margin-bottom:6px}details ul{padding-left:20px;margin:0 0 10px}
 <h1>Tennis dal vivo</h1>
 <p>Il giocatore corre da solo. Tu pensi al colpo: mimalo quando arriva la palla.</p>
 <div id="opts">
-<fieldset class="row"><legend>Avversario</legend><div class="seg" data-k="vs"><button data-v="ai">Computer</button><button data-v="net">Un amico</button></div></fieldset>
+<fieldset class="row"><legend>Avversario</legend><div class="seg" data-k="vs"><button data-v="ai">Computer</button><button data-v="tour">Torneo</button><button data-v="net">Un amico</button></div></fieldset>
 <fieldset class="row"><legend>Comandi</legend><div class="seg" data-k="ctl"><button data-v="cam">Corpo</button><button data-v="touch">Dito</button></div></fieldset>
 <fieldset class="row"><legend>Mano della racchetta</legend><div class="seg" data-k="hand"><button data-v="R">Destra</button><button data-v="L">Sinistra</button></div></fieldset>
 <fieldset class="row"><legend>Livello</legend><div class="seg" data-k="lev"><button data-v="0">Facile</button><button data-v="1">Medio</button><button data-v="2">Campione</button></div></fieldset>
 <fieldset class="row"><legend>Corsa verso la palla</legend><div class="seg" data-k="run"><button data-v="0">Automatica</button><button data-v="1">Con i miei passi</button></div></fieldset>
-<fieldset class="row"><legend>Partita</legend><div class="seg" data-k="len"><button data-v="0">Palleggio</button><button data-v="2">2 giochi</button><button data-v="4">4 giochi</button></div></fieldset>
+<fieldset class="row"><legend>Superficie</legend><div class="seg" data-k="surf"><button data-v="0">Cemento</button><button data-v="1">Terra</button><button data-v="2">Erba</button></div></fieldset>
+<fieldset class="row"><legend>Partita</legend><div class="seg" data-k="len"><button data-v="-1">Mira</button><button data-v="0">Palleggio</button><button data-v="2">2 giochi</button><button data-v="4">4 giochi</button></div></fieldset>
 </div>
-<div id="duo" hidden><p id="duoNo" style="margin:0">In due si gioca solo dalla pagina GitHub, non da questa dentro Claude.</p><div id="duoYes"><p id="dst" role="status"></p><div id="dcode" hidden></div>
+<div id="tour" class="box" hidden><b id="tt"></b><p id="td"></p><details><summary>Classifica</summary><table id="trank"></table></details></div>
+<div id="duo" class="box" hidden><p id="duoNo" style="margin:0">In due si gioca solo dalla pagina GitHub, non da questa dentro Claude.</p><div id="duoYes"><p id="dst" role="status"></p><div id="dcode" hidden></div>
 <div id="dforms"><button id="dnew">Crea la partita</button><div class="join"><input id="din" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="Codice" aria-label="Codice della partita"><button id="djoin">Entra</button></div></div>
 <button id="dshare" hidden>Invia il link</button><button id="dstop" hidden>Scollega</button></div></div>
 <button class="go" id="bgo">Entra in campo</button>
 <p class="note" id="err" role="alert" style="margin:12px 0 0" hidden></p>
 <details><summary>Come si gioca</summary><ul>
 <li><b>Direzione:</b> la decidi tu con il finale del gesto. Porta la mano, e il peso del corpo, verso il lato in cui vuoi mandare la palla. Il cerchio giallo mostra dove cadrà.</li>
+<li><b>Se la mira non ti convince:</b> scegli Partita, Mira. Il gioco ti chiede una direzione a ogni palla e impara com’è fatto il tuo gesto. Una ventina di dritti e di rovesci bastano, poi resta memorizzato.</li>
 <li><b>Schiacciata:</b> quando il rivale alza la palla, leggi «Palla alta»: colpisci dall’alto mentre scende.</li>
 <li><b>Racchetta:</b> tieni la mano aperta. Il palmo è il piatto delle corde, le dita indicano la testa della racchetta.</li>
 <li><b>Forza:</b> conta la velocità del braccio. Se esageri, la palla esce.</li>
 <li><b>Effetto:</b> dal basso in alto topspin, dall’alto in basso back.</li>
+<li><b>Pallonetto:</b> gesto morbido, quasi verticale, dal basso in alto. <b>Smorzata:</b> gesto morbido dall’alto in basso.</li>
+<li><b>Superfici:</b> sulla terra la palla rallenta e salta alta, sull’erba schizza via bassa.</li>
+<li><b>Torneo:</b> quarti, semifinale e finale su cemento, terra ed erba a turno. Gli avversari diventano più forti a ogni turno e a ogni coppa che vinci.</li>
 <li><b>Corsa:</b> con Automatica il giocatore va da solo sulla palla. Con i miei passi lo sposti tu, spostandoti di lato: un passo ne vale quasi tre.</li>
 <li><b>A rete:</b> fai un passo verso lo schermo. Un passo indietro per tornare a fondo.</li>
 <li><b>Servizio:</b> alza la mano della racchetta e la palla sale. Aspetta che inizi a scendere, poi colpisci verso il basso.</li>
 <li><b>In due:</b> scegliete «Un amico» su entrambi i telefoni. Uno crea la partita, l’altro inserisce il codice. Il livello decide solo quanto margine ha ciascuno per colpire.</li>
 <li><b>Con il dito:</b> scorri verso il bersaglio. Per servire, tocca e poi scorri.</li></ul></details>
 <details><summary>Regolazioni</summary>
-<button id="bredo" style="width:100%;margin-bottom:14px">Tara la mira con 12 colpi (facoltativo)</button>
+<button id="bredo" style="width:100%;margin-bottom:14px">Dimentica la mira imparata</button>
 <div class="row"><label for="sens">Sensibilità ai gesti</label><input type="range" id="sens" min="0.6" max="1.6" step="0.05"></div>
 <div class="row"><label for="lat">Ritardo della videocamera (si regola da solo): <span id="latv"></span></label><input type="range" id="lat" min="-60" max="380" step="10"></div>
+<fieldset class="row"><legend>Replay dei punti più belli</legend><div class="seg" data-k="rep"><button data-v="1">Sì</button><button data-v="0">No</button></div></fieldset>
 <fieldset class="row"><legend>Suoni e voce dell’arbitro</legend><div class="seg" data-k="snd"><button data-v="2">Effetti e voce</button><button data-v="1">Solo effetti</button><button data-v="0">Spenti</button></div></fieldset></details>
 <p class="note" style="margin:0">Le immagini della videocamera vengono elaborate sul dispositivo e non vengono inviate né salvate. Nelle partite in due passano solo colpi e posizioni, a volte attraverso un server pubblico.</p>
+<p class="note" style="margin:8px 0 0">Suoni: Kenney, SoundKit e OpenGameArt (CC0); “Oculus Audio Pack 01” di Oculus VR, LLC (<a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" style="color:inherit">CC BY 4.0</a>), modificati.</p>
 <claude-share style="display:block;margin-top:12px"></claude-share>
 </div></div>
-<div id="calib" hidden><div id="cbox"><div id="arrow" aria-hidden="true"></div><div id="gauge" aria-hidden="true"><i id="needle"></i></div><div class="big" id="c1"></div><div class="sub" id="c2"></div><div id="bar"><i id="cb"></i></div><div id="live" class="note" style="margin:0 0 10px"></div><div class="two" style="max-width:560px;margin:auto"><button id="cskip">Salta la taratura</button><button id="cback">Indietro</button></div></div></div>
-<div class="sheet" id="pause" hidden><div class="card"><h2 id="pt">Pausa</h2><p id="pd"></p><button class="go" id="bres">Riprendi</button><div class="two"><button id="bmenu">Torna al menu</button></div></div></div>
-<script src="pose.js?v=15"></script>
-<script src="net.js?v=15"></script>
-<script src="game.js?v=15"></script>
-<script type="module" src="scene.js?v=15"></script>
+<div id="calib" hidden><div id="cbox"><div class="big" id="c1"></div><div class="sub" id="c2"></div><div id="bar"><i id="cb"></i></div><div class="two" style="max-width:560px;margin:auto"><button id="cback">Indietro</button></div></div></div>
+<div class="sheet" id="pause" hidden><div class="card"><h2 id="pt">Pausa</h2><p id="pd"></p><table id="stats" hidden></table><button class="go" id="bres">Riprendi</button><div class="two"><button id="bmenu">Torna al menu</button></div></div></div>
+<script src="pose.js?v=16"></script>
+<script src="net.js?v=16"></script>
+<script src="game.js?v=16"></script>
+<script type="module" src="scene.js?v=16"></script>
 </body></html>

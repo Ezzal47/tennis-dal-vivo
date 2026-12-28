@@ -1,0 +1,6 @@
+Suoni montati ed equalizzati per Tennis dal vivo a partire da:
+- Kenney Impact Sounds (https://kenney.nl), CC0 1.0
+- SoundKit di Soundza (https://github.com/soundza/soundkit), CC0 1.0
+- registrazioni CC0 1.0 da OpenGameArt, tramite il pacchetto npm game-sound-effects
+- "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0. File modificati.
+I file gioco.mp3 e tocco.mp3 sono sintetizzati.
