@@ -480,7 +480,7 @@ function frame(n){
     const lost=performance.now()-Body.seen>2500;
     if(G.mode==='play'&&!G.paused&&lost){pause('Non ti vedo','Torna davanti alla videocamera: si riparte da soli.');G.auto=true}
     else if(G.paused&&G.auto&&!lost&&Body.pose)resume()
-    if(G.mode==='over'){upT=Body.raised&&Body.pose?upT+dt:0;if(upT>1.2){upT=0;startMatch()}}
+    if(G.mode==='over'){upT=Body.raised&&Body.pose&&$('guida').hidden?upT+dt:0;if(upT>1.2){upT=0;startMatch()}}
   }
   if(!G.paused&&G.mode==='play'){
     if(G.live)for(let r=dt;r>1e-4&&G.mode==='play'&&!G.paused;r-=.04)update(Math.min(.04,r)); // in due il tempo non si ferma mai

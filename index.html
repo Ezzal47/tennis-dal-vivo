@@ -64,6 +64,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--ball);margin:0}
 table{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}td,th{padding:5px 6px;text-align:right;font-weight:500}th{font-weight:600}tr>:first-child{text-align:left}#trank td:nth-child(2){text-align:left}#trank .me{background:var(--ball);color:#17240a;font-weight:700}#stats{margin:0 0 14px}#stats tr:first-child th{color:#c9d8ec}#stats tr+tr{border-top:1px solid #ffffff1f}#duo .good{color:var(--ball);font-weight:600}#duo .bad{color:#ffb4a3}#duo button{width:100%;margin-top:8px}#dforms button{margin-top:0}
 #dcode{font:700 62px/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.12em;text-align:center;color:var(--ball);margin:4px 0 6px;-webkit-user-select:text;user-select:text}
 .join{display:flex;gap:8px;margin-top:8px}.join input{flex:1;font:600 24px "Barlow Condensed",system-ui,sans-serif;letter-spacing:.1em;text-align:center;border:0;border-radius:10px;background:#fff;color:#0c1f3a;min-height:48px;-webkit-user-select:text;user-select:text}#duo .join button{width:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}.top h1,.top h2{margin:0}.top h1{font-size:clamp(34px,10.4vw,46px);white-space:nowrap}.top button{flex:none}#guida{background:#081528}#guida .card{width:min(760px,100%)}#guida ul{padding-left:20px;margin:0}#guida li{margin-bottom:8px}#vid{width:min(100%,calc((100vh - 110px)*16/9));margin:auto;aspect-ratio:16/9;border-radius:12px;background:#081528;display:block}#cap{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#cap button{flex:1 1 auto}
 details{margin:6px 0 12px}summary{min-height:44px;line-height:44px;font-weight:600;cursor:pointer}
 details li{margin-bottom:6px}details ul{padding-left:20px;margin:0 0 10px}
 .note{font-size:15px;color:#c9d8ec}
@@ -79,10 +80,8 @@ details li{margin-bottom:6px}details ul{padding-left:20px;margin:0 0 10px}
 #bar{height:12px;border-radius:9px;background:#081528;overflow:hidden;max-width:560px;margin:0 auto 12px}#bar i{display:block;height:100%;width:0;background:var(--ball)}
 </style>
 <div class="sheet" id="menu"><div class="card">
-<h1>Tennis dal vivo</h1>
+<div class="top"><h1>Tennis dal vivo</h1><button class="bguida">Guida</button></div>
 <p>Il giocatore corre da solo. Tu pensi al colpo: mimalo quando arriva la palla.</p>
-<details id="dvid"><summary>Guarda il video: come si gioca</summary><video id="vid" src="video/istruzioni.mp4" poster="video/copertina.jpg" controls playsinline preload="none" style="width:100%;aspect-ratio:16/9;border-radius:12px;background:#081528;display:block"></video></details>
-<script>document.getElementById("dvid").ontoggle=e=>{if(!e.target.open)document.getElementById("vid").pause()};addEventListener("click",e=>{if(e.target.closest("#bgo"))document.getElementById("vid").pause()},true)</script>
 <div id="opts">
 <fieldset class="row"><legend>Avversario</legend><div class="seg" data-k="vs"><button data-v="ai">Computer</button><button data-v="tour">Torneo</button><button data-v="net">Un amico</button></div></fieldset>
 <fieldset class="row"><legend>Comandi</legend><div class="seg" data-k="ctl"><button data-v="cam">Corpo</button><button data-v="touch">Dito</button></div></fieldset>
@@ -98,7 +97,22 @@ details li{margin-bottom:6px}details ul{padding-left:20px;margin:0 0 10px}
 <button id="dshare" hidden>Invia il link</button><button id="dstop" hidden>Scollega</button></div></div>
 <button class="go" id="bgo">Entra in campo</button>
 <p class="note" id="err" role="alert" style="margin:12px 0 0" hidden></p>
-<details><summary>Come si gioca</summary><ul>
+<details><summary>Regolazioni</summary>
+<button id="bredo" style="width:100%;margin-bottom:14px">Dimentica la mira imparata</button>
+<div class="row"><label for="sens">Sensibilità ai gesti</label><input type="range" id="sens" min="0.6" max="1.6" step="0.05"></div>
+<div class="row"><label for="lat">Ritardo della videocamera (si regola da solo): <span id="latv"></span></label><input type="range" id="lat" min="-60" max="380" step="10"></div>
+<fieldset class="row"><legend>Replay dei punti più belli</legend><div class="seg" data-k="rep"><button data-v="1">Sì</button><button data-v="0">No</button></div></fieldset>
+<fieldset class="row"><legend>Suoni e voce dell’arbitro</legend><div class="seg" data-k="snd"><button data-v="2">Effetti e voce</button><button data-v="1">Solo effetti</button><button data-v="0">Spenti</button></div></fieldset></details>
+<p class="note" style="margin:0">Le immagini della videocamera vengono elaborate sul dispositivo e non vengono inviate né salvate. Nelle partite in due passano solo colpi e posizioni, a volte attraverso un server pubblico.</p>
+<p class="note" style="margin:8px 0 0">Suoni: Kenney, SoundKit e OpenGameArt (CC0); “Oculus Audio Pack 01” di Oculus VR, LLC (<a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" style="color:inherit">CC BY 4.0</a>), modificati.</p>
+<claude-share style="display:block;margin-top:12px"></claude-share>
+</div></div>
+<div id="calib" hidden><div id="cbox"><div class="big" id="c1"></div><div class="sub" id="c2"></div><div id="bar"><i id="cb"></i></div><div class="two" style="max-width:560px;margin:auto"><button id="cback">Indietro</button></div></div></div>
+<div class="sheet" id="pause" hidden><div class="card"><h2 id="pt">Pausa</h2><p id="pd"></p><table id="stats" hidden></table><button class="go" id="bres">Riprendi</button><div class="two"><button class="bguida">Guida</button><button id="bmenu">Torna al menu</button></div></div></div>
+<div class="sheet" id="guida" role="dialog" aria-modal="true" aria-labelledby="gt" hidden><div class="card"><div class="top"><h2 id="gt">Guida</h2><button id="gx">Chiudi</button></div>
+<video id="vid" src="video/istruzioni.mp4?v=2" poster="video/copertina.jpg" controls playsinline preload="none"></video>
+<div id="cap"><button data-t="5.3">Come mettersi</button><button data-t="13.1">Il colpo</button><button data-t="29">Calibrare la mira</button><button data-t="44.5">Da solo</button><button data-t="56">Con un amico</button></div>
+<h2 style="font-size:28px;margin-top:18px">In breve</h2><ul>
 <li><b>Direzione:</b> la decidi tu con il finale del gesto. Porta la mano, e il peso del corpo, verso il lato in cui vuoi mandare la palla. Il cerchio giallo mostra dove cadrà.</li>
 <li><b>Se la mira non ti convince:</b> scegli Partita, Mira. Il gioco ti chiede una direzione a ogni palla e impara com’è fatto il tuo gesto. Una ventina di dritti e di rovesci bastano, poi resta memorizzato.</li>
 <li><b>Schiacciata:</b> quando il rivale alza la palla, leggi «Palla alta»: colpisci dall’alto mentre scende. Il lato lo decide dove finisce la mano: la palla resta un attimo al rallentatore, poi parte.</li>
@@ -112,21 +126,16 @@ details li{margin-bottom:6px}details ul{padding-left:20px;margin:0 0 10px}
 <li><b>A rete:</b> fai un passo verso lo schermo. Un passo indietro per tornare a fondo.</li>
 <li><b>Servizio:</b> alza la mano della racchetta e la palla sale. Aspetta che inizi a scendere, poi colpisci verso il basso.</li>
 <li><b>In due:</b> scegliete «Un amico» su entrambi i telefoni. Uno crea la partita, l’altro inserisce il codice. Il livello decide solo quanto margine ha ciascuno per colpire.</li>
-<li><b>Con il dito:</b> scorri verso il bersaglio. Per servire, tocca e poi scorri.</li></ul></details>
-<details><summary>Regolazioni</summary>
-<button id="bredo" style="width:100%;margin-bottom:14px">Dimentica la mira imparata</button>
-<div class="row"><label for="sens">Sensibilità ai gesti</label><input type="range" id="sens" min="0.6" max="1.6" step="0.05"></div>
-<div class="row"><label for="lat">Ritardo della videocamera (si regola da solo): <span id="latv"></span></label><input type="range" id="lat" min="-60" max="380" step="10"></div>
-<fieldset class="row"><legend>Replay dei punti più belli</legend><div class="seg" data-k="rep"><button data-v="1">Sì</button><button data-v="0">No</button></div></fieldset>
-<fieldset class="row"><legend>Suoni e voce dell’arbitro</legend><div class="seg" data-k="snd"><button data-v="2">Effetti e voce</button><button data-v="1">Solo effetti</button><button data-v="0">Spenti</button></div></fieldset></details>
-<p class="note" style="margin:0">Le immagini della videocamera vengono elaborate sul dispositivo e non vengono inviate né salvate. Nelle partite in due passano solo colpi e posizioni, a volte attraverso un server pubblico.</p>
-<p class="note" style="margin:8px 0 0">Suoni: Kenney, SoundKit e OpenGameArt (CC0); “Oculus Audio Pack 01” di Oculus VR, LLC (<a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" style="color:inherit">CC BY 4.0</a>), modificati.</p>
-<claude-share style="display:block;margin-top:12px"></claude-share>
-</div></div>
-<div id="calib" hidden><div id="cbox"><div class="big" id="c1"></div><div class="sub" id="c2"></div><div id="bar"><i id="cb"></i></div><div class="two" style="max-width:560px;margin:auto"><button id="cback">Indietro</button></div></div></div>
-<div class="sheet" id="pause" hidden><div class="card"><h2 id="pt">Pausa</h2><p id="pd"></p><table id="stats" hidden></table><button class="go" id="bres">Riprendi</button><div class="two"><button id="bmenu">Torna al menu</button></div></div></div>
-<script src="pose.js?v=18"></script>
-<script src="net.js?v=18"></script>
-<script src="game.js?v=18"></script>
-<script type="module" src="scene.js?v=18"></script>
+<li><b>Con il dito:</b> scorri verso il bersaglio. Per servire, tocca e poi scorri.</li></ul></div></div>
+<script>{const s=document.getElementById("guida"),v=document.getElementById("vid"),play=()=>v.play().catch(()=>{});let from;
+// se la partita riprende (anche per scelta dell’altro giocatore) la guida si chiude
+new MutationObserver(()=>{if(document.getElementById("pause").hidden&&!s.hidden&&document.getElementById("menu").hidden)close()}).observe(document.getElementById("pause"),{attributes:true,attributeFilter:["hidden"]});
+const close=()=>{v.pause();s.hidden=true;from?.focus()};
+for(const b of document.querySelectorAll(".bguida"))b.onclick=()=>{from=b;s.hidden=false;s.scrollTop=0;document.getElementById("gx").focus();play()};
+document.getElementById("gx").onclick=close;addEventListener("keydown",e=>{if(e.key==="Escape"&&!s.hidden)close()});
+for(const b of document.querySelectorAll("#cap button"))b.onclick=()=>{const t=+b.dataset.t,go=()=>{v.currentTime=t;play()};s.scrollTo({top:0,behavior:"smooth"});if(v.readyState)go();else{v.addEventListener("loadedmetadata",go,{once:true});v.load()}}}</script>
+<script src="pose.js?v=19"></script>
+<script src="net.js?v=19"></script>
+<script src="game.js?v=19"></script>
+<script type="module" src="scene.js?v=19"></script>
 </body></html>

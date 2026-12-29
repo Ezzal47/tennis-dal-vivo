@@ -1,6 +1,6 @@
 // Scena 3D: stadio in notturna, atleti realistici. Coordinate di gioco (x, y, z verso il rivale) -> three (x, y, -z).
 import * as T from './lib/three.module.js';
-import{loadAthlete,Athlete,bone,palm,len}from'./atleta.js?v=18';
+import{loadAthlete,Athlete,bone,palm,len}from'./atleta.js?v=19';
 const V=(x,y,z)=>new T.Vector3(x,y,z),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,k)=>a+(b-a)*k,sm=k=>{k=cl(k,0,1);return k*k*(3-2*k)};
 let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const canvas=(w,h,f,srgb=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
