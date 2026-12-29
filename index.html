@@ -81,6 +81,8 @@ details li{margin-bottom:6px}details ul{padding-left:20px;margin:0 0 10px}
 <div class="sheet" id="menu"><div class="card">
 <h1>Tennis dal vivo</h1>
 <p>Il giocatore corre da solo. Tu pensi al colpo: mimalo quando arriva la palla.</p>
+<details id="dvid"><summary>Guarda il video: come si gioca</summary><video id="vid" src="video/istruzioni.mp4" poster="video/copertina.jpg" controls playsinline preload="none" style="width:100%;aspect-ratio:16/9;border-radius:12px;background:#081528;display:block"></video></details>
+<script>document.getElementById("dvid").ontoggle=e=>{if(!e.target.open)document.getElementById("vid").pause()};addEventListener("click",e=>{if(e.target.closest("#bgo"))document.getElementById("vid").pause()},true)</script>
 <div id="opts">
 <fieldset class="row"><legend>Avversario</legend><div class="seg" data-k="vs"><button data-v="ai">Computer</button><button data-v="tour">Torneo</button><button data-v="net">Un amico</button></div></fieldset>
 <fieldset class="row"><legend>Comandi</legend><div class="seg" data-k="ctl"><button data-v="cam">Corpo</button><button data-v="touch">Dito</button></div></fieldset>
@@ -123,8 +125,8 @@ details li{margin-bottom:6px}details ul{padding-left:20px;margin:0 0 10px}
 </div></div>
 <div id="calib" hidden><div id="cbox"><div class="big" id="c1"></div><div class="sub" id="c2"></div><div id="bar"><i id="cb"></i></div><div class="two" style="max-width:560px;margin:auto"><button id="cback">Indietro</button></div></div></div>
 <div class="sheet" id="pause" hidden><div class="card"><h2 id="pt">Pausa</h2><p id="pd"></p><table id="stats" hidden></table><button class="go" id="bres">Riprendi</button><div class="two"><button id="bmenu">Torna al menu</button></div></div></div>
-<script src="pose.js?v=17"></script>
-<script src="net.js?v=17"></script>
-<script src="game.js?v=17"></script>
-<script type="module" src="scene.js?v=17"></script>
+<script src="pose.js?v=18"></script>
+<script src="net.js?v=18"></script>
+<script src="game.js?v=18"></script>
+<script type="module" src="scene.js?v=18"></script>
 </body></html>
